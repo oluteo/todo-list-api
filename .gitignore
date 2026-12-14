@@ -29,6 +29,8 @@ build/
 ### VS Code ###
 .vscode/
 
+.github/modernize/
+
 ### Local secrets and keys ###
 .env
 .env.*
