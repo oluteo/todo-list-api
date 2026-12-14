@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: todo-list-api
+  # Environment variables such as SPRING_MONGODB_HOST and SPRING_MONGODB_PASSWORD override these.
+  mongodb:
+    host: localhost
+    port: 27017
+    database: todo
+  data:
+    mongodb:
+      auto-index-creation: true
+  threads:
+    virtual:
+      enabled: true
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+server:
+  port: 8080
+  shutdown: graceful
+  # Trust X-Forwarded-For only from private-network proxies (such as the ALB), so clients cannot
+  # spoof the address that the rate limiter keys on.
+  forward-headers-strategy: native
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}
+    issuer: todo-list-api
+    access-token-ttl: 15m
+    refresh-token-ttl: 7d
+  rate-limit:
+    auth:
+      capacity: 10
+      refill-per-minute: 5
+    api:
+      capacity: 100
+      refill-per-minute: 100
+    max-tracked-clients: 100000
+    idle-expiry: 10m
+  limits:
+    max-todos-per-user: 1000
+    max-sessions-per-user: 50

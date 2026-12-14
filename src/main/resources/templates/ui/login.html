@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{ui/layout :: head('Sign in')}"></head>
+<body class="auth">
+<main class="card auth-card">
+    <h1>Sign in</h1>
+    <p class="flash success" th:if="${registered}">Account created. Sign in to continue.</p>
+    <p class="flash success" th:if="${loggedOut}">You have signed out.</p>
+    <p class="flash error" th:if="${loginFailed}">Invalid email or password.</p>
+    <form class="form" method="post" th:action="@{/ui/login}">
+        <label>
+            Email
+            <input type="email" name="email" required autocomplete="username">
+        </label>
+        <label>
+            Password
+            <input type="password" name="password" required autocomplete="current-password">
+        </label>
+        <button type="submit" class="primary">Sign in</button>
+    </form>
+    <p class="muted">New here? <a th:href="@{/ui/register}">Create an account</a></p>
+</main>
+</body>
+</html>

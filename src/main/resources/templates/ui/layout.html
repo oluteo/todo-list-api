@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | Todo List'">Todo List</title>
+    <link rel="stylesheet" th:href="@{/ui/assets/app.css}">
+</head>
+<body>
+<header th:fragment="topbar(email)" class="topbar">
+    <a class="brand" th:href="@{/ui/todos}">Todo List</a>
+    <div class="account">
+        <span th:text="${email}">user@example.com</span>
+        <form method="post" th:action="@{/ui/logout}">
+            <button type="submit" class="link-button">Sign out</button>
+        </form>
+    </div>
+</header>
+</body>
+</html>

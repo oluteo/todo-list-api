@@ -1,0 +1,24 @@
+services:
+  mongo:
+    image: mongo:8
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: todo
+      MONGO_INITDB_ROOT_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in your environment or .env file}
+    volumes:
+      - mongodata:/data/db
+
+  api:
+    build: .
+    depends_on:
+      - mongo
+    environment:
+      SPRING_MONGODB_HOST: mongo
+      SPRING_MONGODB_USERNAME: todo
+      SPRING_MONGODB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in your environment or .env file}
+      SPRING_MONGODB_AUTHENTICATION_DATABASE: admin
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET (at least 32 characters) in your environment or .env file}
+    ports:
+      - "${API_PORT:-8080}:8080"
+
+volumes:
+  mongodata:

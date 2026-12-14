@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{ui/layout :: head('Error')}"></head>
+<body class="auth">
+<main class="card auth-card">
+    <p class="status-code" th:text="${status}">404</p>
+    <h1 th:text="${heading}">Not Found</h1>
+    <p th:text="${message}">The to-do could not be found.</p>
+    <p><a class="button primary" th:href="@{/ui/todos}">Back to to-dos</a></p>
+</main>
+</body>
+</html>

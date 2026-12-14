@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{ui/layout :: head('To-dos')}"></head>
+<body>
+<header th:replace="~{ui/layout :: topbar(${userEmail})}"></header>
+<main class="container">
+    <p class="flash success" th:if="${message}" th:text="${message}">Saved.</p>
+
+    <section class="stats" aria-label="Summary">
+        <div class="stat">
+            <span class="stat-value" th:text="${stats.total()}">0</span>
+            <span class="stat-label">Total</span>
+        </div>
+        <div class="stat">
+            <span class="stat-value" th:text="${stats.pending()}">0</span>
+            <span class="stat-label">Open</span>
+        </div>
+        <div class="stat">
+            <span class="stat-value" th:text="${stats.completed()}">0</span>
+            <span class="stat-label">Done</span>
+        </div>
+        <div class="stat">
+            <span class="stat-value"
+                  th:text="${#numbers.formatDecimal(stats.completionRate() * 100, 1, 0)} + '%'">0%</span>
+            <span class="stat-label">Complete</span>
+        </div>
+    </section>
+
+    <div class="toolbar">
+        <form class="filters" method="get" th:action="@{/ui/todos}">
+            <input type="search" name="search" placeholder="Search titles" aria-label="Search titles"
+                   maxlength="200" th:value="${state.search()}">
+            <select name="status" aria-label="Status">
+                <option value="all" th:selected="${state.status() == 'all'}">All</option>
+                <option value="open" th:selected="${state.status() == 'open'}">Open</option>
+                <option value="done" th:selected="${state.status() == 'done'}">Done</option>
+            </select>
+            <select name="sortBy" aria-label="Sort by">
+                <option value="createdAt" th:selected="${state.sortBy() == 'createdAt'}">Created</option>
+                <option value="updatedAt" th:selected="${state.sortBy() == 'updatedAt'}">Updated</option>
+                <option value="title" th:selected="${state.sortBy() == 'title'}">Title</option>
+                <option value="id" th:selected="${state.sortBy() == 'id'}">ID</option>
+            </select>
+            <select name="sortDir" aria-label="Sort direction">
+                <option value="asc" th:selected="${state.sortDir() == 'asc'}">Ascending</option>
+                <option value="desc" th:selected="${state.sortDir() == 'desc'}">Descending</option>
+            </select>
+            <select name="limit" aria-label="Items per page">
+                <option value="5" th:selected="${state.limit() == 5}">5 per page</option>
+                <option value="10" th:selected="${state.limit() == 10}">10 per page</option>
+                <option value="20" th:selected="${state.limit() == 20}">20 per page</option>
+                <option value="50" th:selected="${state.limit() == 50}">50 per page</option>
+                <option value="100" th:selected="${state.limit() == 100}">100 per page</option>
+            </select>
+            <button type="submit">Apply</button>
+        </form>
+        <a class="button primary" th:href="@{/ui/todos/new}">New to-do</a>
+    </div>
+
+    <p class="empty" th:if="${#lists.isEmpty(result.data())}"
+       th:text="${stats.total() == 0} ? 'You have no to-dos yet. Create one to get started.' : 'No to-dos match these filters.'">No to-dos match these filters.</p>
+
+    <ul class="todo-list" th:unless="${#lists.isEmpty(result.data())}">
+        <li class="todo" th:each="todo : ${result.data()}" th:classappend="${todo.completed()} ? 'done'">
+            <div class="todo-body">
+                <h2 class="todo-title" th:text="${todo.title()}">Title</h2>
+                <p class="todo-description" th:if="${todo.description() != null}"
+                   th:text="${todo.description()}">Description</p>
+                <p class="meta">
+                    Updated
+                    <span th:text="${#temporals.format(todo.updatedAt().atOffset(T(java.time.ZoneOffset).UTC), 'yyyy-MM-dd HH:mm')}">2026-01-01 10:00</span>
+                    UTC
+                </p>
+            </div>
+            <div class="todo-actions">
+                <form method="post" th:action="@{/ui/todos/{id}/toggle(id=${todo.id()})}">
+                    <input type="hidden" name="returnTo" th:value="${state.url(state.page())}">
+                    <button type="submit" th:text="${todo.completed()} ? 'Reopen' : 'Mark done'">Mark done</button>
+                </form>
+                <a class="button" th:href="@{/ui/todos/{id}/edit(id=${todo.id()})}">Edit</a>
+                <details class="confirm-delete">
+                    <summary class="button">
+                        <span class="label-closed">Delete</span>
+                        <span class="label-open">Cancel</span>
+                    </summary>
+                    <div class="confirm-panel">
+                        <p>Delete this to-do? This can't be undone.</p>
+                        <form method="post" th:action="@{/ui/todos/{id}/delete(id=${todo.id()})}">
+                            <input type="hidden" name="returnTo" th:value="${state.url(state.page())}">
+                            <button type="submit" class="danger-fill">Confirm delete</button>
+                        </form>
+                    </div>
+                </details>
+            </div>
+        </li>
+    </ul>
+
+    <nav class="pager" th:if="${result.totalPages() > 1}" aria-label="Pages">
+        <a th:if="${state.page() > 1}" th:href="${state.url(state.page() - 1)}">&larr; Previous</a>
+        <span th:text="'Page ' + ${state.page()} + ' of ' + ${result.totalPages()}">Page 1 of 1</span>
+        <a th:if="${state.page() < result.totalPages()}" th:href="${state.url(state.page() + 1)}">Next &rarr;</a>
+    </nav>
+    <p class="muted" th:text="${result.total()} + ' matching to-do(s)'">0 matching to-do(s)</p>
+</main>
+</body>
+</html>

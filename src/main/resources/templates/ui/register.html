@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{ui/layout :: head('Create account')}"></head>
+<body class="auth">
+<main class="card auth-card">
+    <h1>Create account</h1>
+    <form class="form" method="post" th:action="@{/ui/register}" th:object="${form}">
+        <label>
+            Name
+            <input type="text" th:field="*{name}" maxlength="100" required autocomplete="name">
+        </label>
+        <p class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">Error</p>
+
+        <label>
+            Email
+            <input type="email" th:field="*{email}" maxlength="255" required autocomplete="username">
+        </label>
+        <p class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Error</p>
+
+        <label>
+            Password (8 to 72 characters)
+            <input type="password" name="password" minlength="8" maxlength="72" required
+                   autocomplete="new-password">
+        </label>
+        <p class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Error</p>
+
+        <button type="submit" class="primary">Create account</button>
+    </form>
+    <p class="muted">Already registered? <a th:href="@{/ui/login}">Sign in</a></p>
+</main>
+</body>
+</html>
